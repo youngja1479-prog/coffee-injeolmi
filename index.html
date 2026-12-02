@@ -153,7 +153,7 @@ function inL(){return keys.L||touchL}function inR(){return keys.R||touchR}functi
   const dpad=document.getElementById('dpad'),jb=document.getElementById('jump'),sk=document.getElementById('skill');
   const moveIds=new Set(),jumpIds=new Set();
   function setDir(e){
-    const r=dpad.getBoundingClientRect(),x=e.clientX-r.left,mid=r.width*0.5,dead=12;
+    const v=dpad.querySelector('.vis').getBoundingClientRect(),x=e.clientX,mid=v.left+v.width*0.5,dead=8;
     touchL=x<mid-dead;touchR=x>mid+dead;
     if(Math.abs(x-mid)<=dead){touchL=touchR=false}
     dpad.classList.toggle('l',touchL);dpad.classList.toggle('r',touchR);dpad.classList.toggle('on',touchL||touchR);
