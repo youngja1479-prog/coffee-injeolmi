@@ -1122,7 +1122,7 @@ function updateBoss(){
   switch(b.mode){
   case 'roar':b.mt--;if(b.mt<=0){b.mode='idle';b.mt=30}break;
   case 'idle':b.face=dirT;vx=dirT*1.1*sp;b.mt--;
-    if(b.mt<=0){const pat=['charge','jump','throw'];const k=pat[(b.seq++ +(Math.random()<.35?1:0))%3];
+    if(b.mt<=0){if(!b.bag||!b.bag.length){b.bag=['charge','jump','throw'].sort(()=>Math.random()-.5);if(b.bag[0]===b.last)b.bag.push(b.bag.shift())}const k=b.bag.shift();b.last=k;
       if(k==='charge'){b.mode='ctell';b.mt=b.ph2?32:46}else if(k==='jump'){b.mode='jump';b.cnt=b.ph2?2:1;b.vy=0;b.mt=0}else{b.mode='ttell';b.mt=b.ph2?14:22;b.cnt=b.ph2?5:3}}break;
   case 'ctell':b.face=dirT;b.mt--;if(b.mt<=0){b.mode='charge'}break;
   case 'charge':vx=b.face*5.2*sp;break;
