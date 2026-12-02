@@ -11,20 +11,30 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
 #c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
-.tb{position:fixed;display:none;z-index:5;color:#fff;font-weight:700;border:2px solid rgba(255,255,255,.55);background:rgba(20,30,60,.45);border-radius:18px;touch-action:none;text-align:center;align-items:center;justify-content:center;font-size:18px;letter-spacing:-.5px}
-.tb.on,.tb:active{background:rgba(255,213,74,.75);color:#2a1a00}
+/* 보이는 버튼: 작고 투명하게, 모서리에 */
+.vis{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;letter-spacing:-.5px;pointer-events:none;background:rgba(16,24,48,.22);border:1.5px solid rgba(255,255,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#dpad.on .vis,#dpad.l .vis,#dpad.r .vis,#jump.on .vis,#skill.on .vis{background:rgba(255,213,74,.5);border-color:rgba(255,230,140,.7);color:#2a1a00;text-shadow:none}
+#dpad.l .al,#dpad.r .ar{color:#ffd54a;transform:scale(1.2)}
+#dpad span{pointer-events:none;opacity:.95;transition:transform .08s}
+/* 실제 터치 영역: 보이는 버튼보다 큼 */
+.hit{position:fixed;display:none;z-index:5;touch-action:none;background:transparent;border:none;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+body[data-s=play] .hit{display:block}
+body:not(.touch) .hit{display:none!important}
+#dpad{left:0;bottom:0;width:min(280px,46vw);height:min(168px,52vh)}
+#dpad .vis{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:128px;height:54px;border-radius:18px;justify-content:space-between;padding:0 18px;font-size:20px}
+#jump{right:0;bottom:0;width:min(200px,36vw);height:86px}
+#jump .vis{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:74px;height:62px;border-radius:22px;font-size:15px}
+#skill{right:0;bottom:86px;width:min(160px,30vw);height:100px}
+#skill .vis{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:4px;width:56px;height:48px;border-radius:18px;font-size:13px;flex-direction:column;line-height:1.1;overflow:hidden}
+#skill small{display:block;font-size:9px;opacity:.9;font-weight:700}
+.tb{position:fixed;display:none;z-index:6;color:#fff;font-weight:700;border:1.5px solid rgba(255,255,255,.28);background:rgba(16,24,48,.22);border-radius:10px;touch-action:none;text-align:center;align-items:center;justify-content:center;letter-spacing:-.4px}
+.tb.on,.tb:active{background:rgba(255,213,74,.5);color:#2a1a00}
 body[data-s=play] .tb,body[data-s=pause] .tb.always{display:flex}
 body:not(.touch) .tb.touchonly{display:none!important}
-#dpad{left:max(14px,env(safe-area-inset-left));bottom:14px;width:210px;height:92px;border-radius:46px;justify-content:space-between;padding:0 22px;font-size:34px}
-#dpad span{pointer-events:none;opacity:.9}
-#dpad.l .al,#dpad.r .ar{color:#ffd54a;transform:scale(1.25)}
-#skill{right:calc(max(14px,env(safe-area-inset-right)) + 140px);bottom:22px;width:92px;height:84px;border-radius:42px;font-size:18px;position:fixed;overflow:hidden}
-#skill small{display:block;font-size:11px;opacity:.9}
-#jump{right:max(14px,env(safe-area-inset-right));bottom:14px;width:128px;height:104px;border-radius:52px;font-size:24px}
-.sm{top:8px;width:58px;height:40px;border-radius:12px;font-size:14px;border-width:1.5px}
-#bPause{right:max(10px,env(safe-area-inset-right))}
-#bSwap{right:calc(max(10px,env(safe-area-inset-right)) + 66px)}
-#bSnd{right:calc(max(10px,env(safe-area-inset-right)) + 132px)}
+.sm{top:max(6px,env(safe-area-inset-top));width:42px;height:28px;font-size:11px}
+#bPause{right:max(8px,env(safe-area-inset-right))}
+#bSwap{right:calc(max(8px,env(safe-area-inset-right)) + 48px)}
+#bSnd{right:calc(max(8px,env(safe-area-inset-right)) + 96px)}
 #rot{position:fixed;inset:0;background:#10182c;color:#fff;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:20px;gap:14px;text-align:center}
 #rot i{font-size:56px;font-style:normal;display:block;animation:r 1.6s ease-in-out infinite}
 @keyframes r{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
@@ -33,13 +43,13 @@ body:not(.touch) .tb.touchonly{display:none!important}
 </head>
 <body data-s="title">
 <canvas id="c"></canvas>
-<div class="tb touchonly" id="dpad"><span class="al">◀</span><span class="ar">▶</span></div>
-<div class="tb touchonly" id="jump">점프</div>
-<div class="tb touchonly" id="skill"><div>스킬<small id="skn"></small></div></div>
+<div class="hit touchonly" id="dpad"><div class="vis"><span class="al">◀</span><span class="ar">▶</span></div></div>
+<div class="hit touchonly" id="jump"><div class="vis">점프</div></div>
+<div class="hit touchonly" id="skill"><div class="vis">스킬<small id="skn"></small></div></div>
 <div class="tb sm always" id="bSnd">소리</div>
 <div class="tb sm always" id="bSwap">교대</div>
 <div class="tb sm always" id="bPause">정지</div>
-<div id="rot"><i>📱</i>가로 모드로 돌려 주세요</div>
+<div id="rot"><i>📱</i>가로로 돌려 주세요</div>
 <script>
 'use strict';
 /* ===== 커피 & 인절미 - 사료를 찾아서 (v1) ===== */
@@ -137,34 +147,39 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touchL=touchR=tou
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.state==='play')pauseGame()});
 function inL(){return keys.L||touchL}function inR(){return keys.R||touchR}function inJ(){return keys.J||touchJ}
 
-/* DOM 터치 버튼 */
+/* DOM 터치 버튼 — 멀티터치, 미끄러지며 방향 전환, 넓은 히트 영역, 지연 없음 */
 (function(){
-  const dpad=document.getElementById('dpad'),jb=document.getElementById('jump');
-  function dp(e){
-    const r=dpad.getBoundingClientRect(),x=e.clientX-r.left;
-    touchL=x<r.width*0.5-6;touchR=x>r.width*0.5+6;
-    if(Math.abs(x-r.width/2)<=6){touchL=touchR=false}
-    dpad.classList.toggle('l',touchL);dpad.classList.toggle('r',touchR);
+  const opts={passive:false};
+  const dpad=document.getElementById('dpad'),jb=document.getElementById('jump'),sk=document.getElementById('skill');
+  const moveIds=new Set(),jumpIds=new Set();
+  function setDir(e){
+    const r=dpad.getBoundingClientRect(),x=e.clientX-r.left,mid=r.width*0.5,dead=12;
+    touchL=x<mid-dead;touchR=x>mid+dead;
+    if(Math.abs(x-mid)<=dead){touchL=touchR=false}
+    dpad.classList.toggle('l',touchL);dpad.classList.toggle('r',touchR);dpad.classList.toggle('on',touchL||touchR);
   }
-  dpad.addEventListener('pointerdown',e=>{e.preventDefault();Snd.init();dpad.setPointerCapture(e.pointerId);dp(e)});
-  dpad.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')dp(e)});
-  const up=e=>{touchL=touchR=false;dpad.classList.remove('l','r')};
-  dpad.addEventListener('pointerup',up);dpad.addEventListener('pointercancel',up);dpad.addEventListener('lostpointercapture',up);
-  jb.addEventListener('pointerdown',e=>{e.preventDefault();Snd.init();jb.setPointerCapture(e.pointerId);if(!touchJ)jumpEdge=true;touchJ=true;jb.classList.add('on')});
-  const ju=e=>{touchJ=false;jb.classList.remove('on')};
-  jb.addEventListener('pointerup',ju);jb.addEventListener('pointercancel',ju);jb.addEventListener('lostpointercapture',ju);
-  const tap=(id,fn)=>{const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();fn()})};
-  const sk=document.getElementById('skill');
-  sk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();skillEdge=true;sk.classList.add('on')});
-  ['pointerup','pointercancel','pointerleave'].forEach(n=>sk.addEventListener(n,()=>sk.classList.remove('on')));
+  function endMove(id){moveIds.delete(id);if(moveIds.size===0){touchL=touchR=false;dpad.classList.remove('l','r','on')}}
+  dpad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();dpad.setPointerCapture(e.pointerId);moveIds.add(e.pointerId);setDir(e)},opts);
+  dpad.addEventListener('pointermove',e=>{if(!moveIds.has(e.pointerId))return;e.preventDefault();setDir(e)},opts);
+  const mu=e=>endMove(e.pointerId);
+  dpad.addEventListener('pointerup',mu,opts);dpad.addEventListener('pointercancel',mu,opts);dpad.addEventListener('lostpointercapture',mu,opts);
+  jb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();jb.setPointerCapture(e.pointerId);if(jumpIds.size===0)jumpEdge=true;jumpIds.add(e.pointerId);touchJ=true;jb.classList.add('on')},opts);
+  const ju=e=>{jumpIds.delete(e.pointerId);if(jumpIds.size===0){touchJ=false;jb.classList.remove('on')}};
+  jb.addEventListener('pointerup',ju,opts);jb.addEventListener('pointercancel',ju,opts);jb.addEventListener('lostpointercapture',ju,opts);
+  sk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();sk.setPointerCapture(e.pointerId);skillEdge=true;sk.classList.add('on')},opts);
+  const su=()=>sk.classList.remove('on');
+  sk.addEventListener('pointerup',su,opts);sk.addEventListener('pointercancel',su,opts);sk.addEventListener('lostpointercapture',su,opts);
+  const tap=(id,fn)=>{const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();fn()},opts)};
   tap('bPause',()=>{if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame()});
   tap('bSwap',()=>{if(G.state==='play'||G.state==='pause')swapChar()});
   tap('bSnd',()=>{Snd.setOn(!save.snd);if(save.snd){Snd.init()}});
+  document.addEventListener('touchmove',e=>{if(typeof G!=='undefined'&&G.state==='play')e.preventDefault()},opts);
+  document.addEventListener('gesturestart',e=>e.preventDefault(),opts);
 })();
 
 /* ===== 캐릭터 그리기: 예전 '커피 & 인절미' 파일의 그림 코드를 그대로 가져옴 ===== */
-const KIND={poodle:{name:'커피',w:30,h:34,acc:.5,max:3.4,jump:12.4,desc:'푸들 강아지 · 점프가 높아요'},
-            guinea:{name:'인절미',w:32,h:26,acc:.56,max:3.8,jump:11.6,desc:'기니피그 · 달리기가 빨라요'}};
+const KIND={poodle:{name:'커피',w:30,h:34,acc:.42,max:3.4,jump:12.4,desc:'푸들 강아지 · 점프가 높아요'},
+            guinea:{name:'인절미',w:32,h:26,acc:.48,max:3.8,jump:11.6,desc:'기니피그 · 달리기가 빨라요'}};
 function drawChar(c,kind,x,y,dir,bob){
   if(kind==='poodle'){
     const cream="#8b5a2b",ear="#6e4220";
@@ -218,31 +233,31 @@ const bones=[],gusts=[];
 
 /* ===== 9개 테마 ===== */
 const THEMES=[
- {id:'meadow',name:'푸른 들판',sky:['#4fb0ff','#d4f0ff'],fric:.8,haz:'water',
+ {id:'meadow',name:'푸른 들판',sky:['#4fb0ff','#d4f0ff'],fric:.87,haz:'water',
   pal:{top:'#62c84d',topD:'#3f9a3a',fill:'#a0703f',fillD:'#7e5430',speck:'#bd8c58',stone:'#a9b2bd',stoneD:'#76808c',brick:'#d0743f',brickD:'#93482a'},
   walk:'slime',wc:'#5ed36a',fly:'bee',decor:['bush','flower','tree','tree'],part:null},
- {id:'forest',name:'깊은 숲',sky:['#2c6a50','#a9dcae'],fric:.8,haz:'water',
+ {id:'forest',name:'깊은 숲',sky:['#2c6a50','#a9dcae'],fric:.87,haz:'water',
   pal:{top:'#3f8f3a',topD:'#2a6a2e',fill:'#6b4a2e',fillD:'#4d3320',speck:'#8a6a44',stone:'#8f9a8f',stoneD:'#5f6c60',brick:'#a9683a',brickD:'#75441f'},
   walk:'beetle',wc:'#b0472a',fly:'bee',decor:['pine','pine','fern','shroom'],part:'leaf'},
- {id:'desert',name:'뜨거운 사막',sky:['#ffa43a','#ffe8ae'],fric:.82,haz:'sand',
+ {id:'desert',name:'뜨거운 사막',sky:['#ffa43a','#ffe8ae'],fric:.88,haz:'sand',
   pal:{top:'#f0cf7a',topD:'#d6a94c',fill:'#dcae5c',fillD:'#c1913f',speck:'#efc980',stone:'#c9a78a',stoneD:'#957a62',brick:'#c8693a',brickD:'#8a4020'},
   walk:'scorp',wc:'#c58a3a',fly:'bird',fc:'#6b4a35',decor:['cactus','cactus','rock','bones'],part:'dust'},
- {id:'cave',name:'반짝이는 동굴',sky:['#0e0c24','#2b2458'],fric:.8,haz:'dark',
+ {id:'cave',name:'반짝이는 동굴',sky:['#0e0c24','#2b2458'],fric:.87,haz:'dark',
   pal:{top:'#7d7a9a',topD:'#55527a',fill:'#4b4868',fillD:'#37354f',speck:'#6c6990',stone:'#9a98b8',stoneD:'#6c6a8c',brick:'#6a5aa0',brickD:'#453a78'},
   walk:'beetle',wc:'#6a7385',fly:'bat',fc:'#7a5bd0',decor:['crystal','crystal','stalag'],part:'spark'},
  {id:'snow',name:'눈 덮인 설원',sky:['#9dbbe9','#f0f7ff'],fric:.965,haz:'icewater',
   pal:{top:'#f4fbff',topD:'#bfe0f5',fill:'#8bb4d6',fillD:'#6a96bd',speck:'#d6ecfb',stone:'#bcd6ea',stoneD:'#86a9c6',brick:'#7ea8d8',brickD:'#4f79ad'},
   walk:'snowman',wc:'#fff',fly:'bird',fc:'#6a9be0',decor:['spine','spine','icecr'],part:'snow'},
- {id:'beach',name:'노을 해변',sky:['#ff7a66','#ffd9a0'],fric:.8,haz:'water',
+ {id:'beach',name:'노을 해변',sky:['#ff7a66','#ffd9a0'],fric:.87,haz:'water',
   pal:{top:'#f6dca0',topD:'#d9b676',fill:'#e8c27c',fillD:'#c9a05a',speck:'#fbe8bd',stone:'#b8c0c8',stoneD:'#818c96',brick:'#d86a4a',brickD:'#9a3e2a'},
   walk:'crab',wc:'#e8503a',fly:'bird',fc:'#ffffff',decor:['palm','shell','umbrella'],part:null},
- {id:'night',name:'별빛 마을의 밤',sky:['#080c2c','#2c326e'],fric:.8,haz:'darkwater',
+ {id:'night',name:'별빛 마을의 밤',sky:['#080c2c','#2c326e'],fric:.87,haz:'darkwater',
   pal:{top:'#7a7f9e',topD:'#545a80',fill:'#3d4266',fillD:'#2c3050',speck:'#555b82',stone:'#8c92b4',stoneD:'#5c628a',brick:'#9a4a6a',brickD:'#6a2a48'},
   walk:'cat',wc:'#1c1c26',fly:'bat',fc:'#8a5ac8',decor:['lamp','fence','lamp','house'],part:'firefly'},
- {id:'sky',name:'구름 위 하늘',sky:['#3d96ff','#d6efff'],fric:.8,haz:'void',
+ {id:'sky',name:'구름 위 하늘',sky:['#3d96ff','#d6efff'],fric:.87,haz:'void',
   pal:{top:'#ffffff',topD:'#cfe4f7',fill:'#e4f0fb',fillD:'#c4d9ee',speck:'#ffffff',stone:'#c8d8ee',stoneD:'#92a8c8',brick:'#7aa6e8',brickD:'#4e78bd'},
   walk:'slime',wc:'#9fd0ff',fly:'bird',fc:'#ff9a5a',decor:['tuft','smalltree','flower'],part:'cloudbit'},
- {id:'volcano',name:'불타는 화산',sky:['#2a0707','#d8350f'],fric:.8,haz:'lava',
+ {id:'volcano',name:'불타는 화산',sky:['#2a0707','#d8350f'],fric:.87,haz:'lava',
   pal:{top:'#3a2a2a',topD:'#1c1214',fill:'#2a1c1c',fillD:'#1c1214',speck:'#4a3434',stone:'#5a4848',stoneD:'#2c2222',brick:'#7a3020',brickD:'#44160e'},
   walk:'slime',wc:'#ff7a1a',fire:true,fly:'bat',fc:'#d0301a',decor:['spire','spire','vent','deadtree'],part:'ember'}
 ];
@@ -554,7 +569,7 @@ function updateSkillObjs(){
 /* ===== 플레이어 ===== */
 function hurtPlayer(){
   if(P.invuln>0||P.dead||P.clear)return;
-  if(P.power>0){P.power=0;P.invuln=110;P.vy=-6;Snd.fx.hurt();pop(P.x+P.w/2,P.y-6,'파워 다운','#ff9a9a');return}
+  if(P.power>0){P.power=0;P.invuln=110;P.vy=-6;Snd.fx.hurt();pop(P.x+P.w/2,P.y-6,'파워 해제','#ff9a9a');return}
   die(false);
 }
 function die(sink){
@@ -577,8 +592,8 @@ function updatePlayer(){
   const mx=k.max*puffSlow;P.vx=clamp(P.vx,-mx,mx);
   if(P.dash>0){P.dash--}
   // 점프
-  if(jumpEdge)P.jbuf=7;else if(P.jbuf>0)P.jbuf--;
-  P.coyote=P.onGround?6:P.coyote-1;
+  if(jumpEdge)P.jbuf=10;else if(P.jbuf>0)P.jbuf--;
+  P.coyote=P.onGround?10:P.coyote-1;
   if(P.jbuf>0&&P.coyote>0){P.vy=-k.jump;P.jbuf=0;P.coyote=0;P.jumping=true;Snd.fx.jump();for(let i=0;i<4;i++)spawnPart(P.x+P.w/2,P.y+P.h,(Math.random()-.5)*2,-Math.random(),'rgba(255,255,255,.7)',3,14,.02)}
   P.vy+=.55;if(P.vy<0&&!inJ())P.vy+=.7;if(P.vy>12.5)P.vy=12.5;
   // 스킬
@@ -931,11 +946,11 @@ function menuBg(c,idx,scroll,gy){
 
 /* ===== 인트로 컷신 ===== */
 const SCENES=[
- {text:'옛날에 커피와 인절미가 살았어.'},
- {text:'그들은 맛있는 사료를 먹으며 살았지.'},
- {text:'근데 어느 날, 어떤 고릴라처럼 생긴 사람이'},
- {text:'그 맛있는 사료를 다 훔쳐갔어.'},
- {text:'그래서 커피와 인절미가 그 사료를 찾기 위해\n여행을 떠나게 됩니다.'}
+ {text:'옛날에 커피와 인절미가 살고 있었어요.'},
+ {text:'둘은 맛있는 사료를 먹으며 하루하루를 보냈어요.'},
+ {text:'그러던 어느 날, 고릴라처럼 생긴 사람이 나타났어요.'},
+ {text:'그 사람은 맛있는 사료를 모조리 훔쳐 가고 말았어요.'},
+ {text:'그래서 커피와 인절미는 그 사료를 찾기 위해\n여행을 떠났어요.'}
 ];
 function figure(c,x,gy,s,t,sack,runSpeed){
   c.save();c.translate(x,gy);c.scale(s,s);const col='#07070d',sw=Math.sin(t*(runSpeed||.15))*14,bob=Math.abs(Math.sin(t*(runSpeed||.15)))*4;
@@ -987,7 +1002,7 @@ function cutScene(c){
   if(shown>=full&&Math.floor(G.t/20)%2===0)PG(c,[W-96,H-52,W-76,H-52,W-86,H-40],'#ffd54a');
   txt(c,(sc.i+1)+' / '+SCENES.length,W-80,H-110,13,'rgba(255,255,255,.6)','right','600');
   drawBtn(c,'건너뛰기 ▶▶',W-188,10,176,44,()=>endCut(),{alt:true,size:18});
-  txt(c,'화면을 누르면 다음으로',20,24,14,'rgba(255,255,255,.7)','left','600','rgba(0,0,0,.5)');
+  txt(c,'화면을 누르면 다음으로 넘어가요',20,24,14,'rgba(255,255,255,.7)','left','600','rgba(0,0,0,.5)');
 }
 function startCut(){G.cut={i:0,ch:0,t:0};setState('cut');Snd.stopBgm()}
 function advCut(){
@@ -1015,7 +1030,7 @@ function drawTitle(c){
 }
 function drawChar_(c){
   menuBg(c,0,G.t*.3,400);c.fillStyle='rgba(8,12,30,.55)';c.fillRect(0,0,W,H);
-  txt(c,'캐릭터를 골라 주세요',W/2,48,36,'#fff','center','900','#000');
+  txt(c,'누구와 함께 떠날까요?',W/2,48,36,'#fff','center','900','#000');
   const kinds=['poodle','guinea'],sk={poodle:'스킬: 뼈다귀 던지기',guinea:'스킬: 볼 빵빵 바람 불기'};
   kinds.forEach((k,i)=>{
     const x=W/2-340+i*360,y=92,w=320,h=300,i2=reg(x,y,w,h,()=>{save.kind=k;doSave();Snd.fx.click();if(G.next==='intro')startCut();else if(G.next==='play')startStageCard(G.pickStage,true);else setState('select')});
@@ -1070,7 +1085,7 @@ function drawPlayScreens(c){
   }
   if(st==='clear'){
     panel(c,'스테이지 클리어!',['STAGE '+(lvl.n+1)+' · '+THEMES[lvl.n].name,'모은 사료  '+G.kibLvl+' / '+G.kibTotal],[
-      ['다음 스테이지',()=>{const n=G.stage+1;loadStage(n,false);setState('card')}],['이 스테이지 다시 하기',()=>{loadStage(G.stage,false);setState('card')},true],['처음 화면으로',()=>setState('title'),true]]);
+      ['다음 스테이지',()=>{const n=G.stage+1;loadStage(n,false);setState('card')}],['이 스테이지 다시 도전',()=>{loadStage(G.stage,false);setState('card')},true],['처음 화면으로',()=>setState('title'),true]]);
   }
 }
 function drawEnd(c){
@@ -1139,7 +1154,7 @@ function frame(now){
   if(portrait){acc=0;if(G.state==='play')pauseGame()}
   while(acc>=1000/60&&n<4){step();acc-=1000/60;n++}if(n===4)acc=0;
   render();
-  const l=save.snd?'소리 ON':'소리 OFF';if(l!==lastSndLbl){document.getElementById('bSnd').textContent=l;lastSndLbl=l}
+  const l=save.snd?'소리 켬':'소리 끔';if(l!==lastSndLbl){document.getElementById('bSnd').textContent=l;lastSndLbl=l}
 }
 document.getElementById('bSwap').textContent='교대';
 window.__ci={G,get P(){return P},get lvl(){return lvl},get en(){return en},get items(){return items},get tiles(){return tiles},get camX(){return camX},save,SKILLS,THEMES,loadStage,setState,startStageCard,startCut,advCut,endCut,get ui(){return ui},press:onKey,finishStage,genLevel,get bones(){return bones},get gusts(){return gusts}};
